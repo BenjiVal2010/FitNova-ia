@@ -1,0 +1,23 @@
+{
+  "name": "fitnova-ai",
+  "version": "1.0.0",
+  "description": "FitNova AI: app fitness con reconocimiento de alimentos por foto (backend Express + modelo de visión + USDA FoodData Central).",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/core.test.js test/server.test.js test/flow.test.js"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "zod": "^4.6.7"
+  }
+}
