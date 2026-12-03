@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitNova AI</title>
+<style>
+:root{--bg:#0c1012;--panel:#151c1f;--line:#2b393b;--text:#f3f7f4;--muted:#9aaba5;--lime:#c5f36a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{background:#101719;border-bottom:1px solid var(--line);padding:16px;position:sticky;top:0}
+.top,main{max-width:1050px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:900}.brand span{color:var(--lime)}nav{display:flex;gap:6px;flex-wrap:wrap}
+button{cursor:pointer;border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:#1b2528;color:var(--text);font-weight:700}
+nav button.active{color:var(--lime);border-color:var(--lime)}button.primary{background:var(--lime);color:#17200d;border:0;margin-top:14px}
+main{padding:28px 18px 60px}.section{display:none}.section.active{display:block}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.05;margin:12px 0}h1 span,.eyebrow{color:var(--lime)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px}.muted{color:var(--muted);line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px}
+label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700;color:#ccd8d1}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1416;color:white;font:inherit}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.result{display:none;margin-top:16px;background:#101817;border:1px solid var(--line);border-radius:14px;padding:18px}
+.rank{font-size:34px;font-weight:950;color:var(--lime)}.notice{margin-top:14px;padding:11px;border-left:3px solid #82d7f7;background:#142027;color:#bddce8;font-size:13px;line-height:1.5}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:15px}.level{padding:10px 4px;border:1px solid var(--line);border-radius:9px;text-align:center;color:var(--muted);font-size:12px}.level b{display:block;color:white}.level.current{border-color:var(--lime);background:#26351e;color:var(--lime)}
+.preview{max-width:100%;max-height:220px;display:none;margin:14px auto;border-radius:10px}.macro{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.macro div{background:#202b2e;padding:12px;border-radius:9px;text-align:center}.macro strong{display:block;font-size:20px}.macro small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+[hidden]{display:none!important}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=checkbox]{width:auto;padding:0;margin:0}
+.check{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;font-weight:600;font-size:13px;line-height:1.45;color:#ccd8d1}.check input{flex:none;margin-top:3px}
+.notice.warn{border-left-color:#ffb86b;background:#2a2113;color:#ffd9a8}.notice.err{border-left-color:#ff7b7b;background:#2b1717;color:#ffc4c4}
+.frow{background:#101817;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.frow .line{display:grid;grid-template-columns:1fr 92px auto;gap:8px;align-items:center}
+.frow .line input{padding:10px}
+.frow select{margin-top:8px;padding:8px;font-size:12px}
+.frow .meta{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}
+.frow .meta b{color:var(--text)}
+button.del{padding:9px 12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid var(--lime);color:var(--lime)}.badge.low{border-color:#ffb86b;color:#ffb86b}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.row-actions button.primary{margin-top:0}
+.scorebox{margin-top:16px;background:#101817;border:1px solid var(--line);border-radius:14px;padding:18px}
+.score{font-size:42px;font-weight:950;color:var(--lime);line-height:1.1}
+.crit{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}.crit small{display:block;color:var(--muted);margin-top:2px}
+ul.plain{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.55}
+.subtitle{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--lime);margin-top:16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.levels{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div class="top"><div class="brand">✦ <span>FitNova</span> AI</div><nav>
+<button class="active" data-tab="home">Inicio</button><button data-tab="ranks">Rangos por serie</button><button data-tab="food">Nutrición IA</button><button data-tab="workout">Entrenamiento</button>
+</nav></div></header>
+<main>
+<section id="home" class="section active"><div class="eyebrow">TU ENTRENAMIENTO, CON INTELIGENCIA</div>
+<h1>Entrena con inteligencia.<br><span>Supera tu siguiente nivel.</span></h1><p class="muted">Nutrición, entrenamiento y evaluación individual de cada serie en un solo lugar.</p>
+<div class="grid">
+<div class="card"><h2>Rangos por serie</h2><p class="muted">Evalúa una serie y recibe un rango inmediato. No se guarda un progreso permanente.</p><button class="primary" onclick="tab('ranks')">Evaluar serie</button></div>
+<div class="card"><h2>Nutrición con IA</h2><p class="muted">Sube una foto de tu plato y obtén alimentos, calorías y macronutrientes calculados con una base nutricional oficial.</p><button class="primary" onclick="tab('food')">Abrir nutrición</button></div>
+<div class="card"><h2>Entrenamiento adaptable</h2><p class="muted">Opciones para casa con material, calistenia y gimnasio.</p><button onclick="tab('workout')">Ver opciones</button></div>
+<div class="card"><h2>Privacidad</h2><p class="muted">Las series no se guardan en historial, almacenamiento local ni base de datos.</p></div>
+</div></section>
+
+<section id="ranks" class="section"><div class="eyebrow">EVALUACIÓN INDIVIDUAL</div><h1>Rango de <span>tu serie</span></h1>
+<p class="muted">Registra una serie. El resultado nuevo sustituye al anterior; no se acumula progreso.</p>
+<div class="grid"><div class="card"><h2>Registrar una serie</h2>
+<label>Ejercicio</label><select id="ex"><option value="bench">Press banca</option><option value="squat">Sentadilla</option><option value="deadlift">Peso muerto</option><option value="ohp">Press militar</option><option value="pullup">Dominadas</option><option value="dip">Fondos</option><option value="pushup">Flexiones</option></select>
+<div class="fields"><div><label>Peso utilizado (kg)</label><input id="load" type="number" min="0" step=".5" placeholder="Ej. 40"></div><div><label>Repeticiones</label><input id="reps" type="number" min="1" max="100" placeholder="Ej. 10"></div><div><label>Tu peso corporal (kg)</label><input id="bw" type="number" min="1" step=".1" placeholder="Necesario para calistenia"></div><div><label>Tipo de carga</label><select id="kind"><option value="external">Peso externo total</option><option value="added">Lastre añadido</option><option value="body">Solo peso corporal</option></select></div></div>
+<button class="primary" id="eval">Evaluar esta serie</button> <button id="clear">Limpiar</button>
+<div class="notice">Los umbrales de esta demo son ilustrativos, no estándares oficiales. No intentes levantar cargas máximas para conseguir un rango. La clasificación definitiva debe calibrarse con referencias fiables y adecuadas para cada ejercicio.</div></div>
+<div class="card"><h2>Resultado</h2><p id="empty" class="muted">Completa los datos y evalúa tu serie.</p><div id="result" class="result"><small>RANGO DE ESTA SERIE</small><div id="rank" class="rank"></div><p id="detail" class="muted"></p><div id="levels" class="levels"></div><p id="method" class="muted"></p></div></div></div></section>
+
+<section id="food" class="section"><div class="eyebrow">ANÁLISIS DE ALIMENTOS CON IA</div><h1>Nutrición <span>inteligente</span></h1>
+<div class="grid"><div class="card"><h2>Subir fotografía</h2><p class="muted">Sube una foto de tu plato. El servidor identifica los alimentos con un modelo de visión y calcula calorías y macronutrientes con la base USDA FoodData Central.</p>
+<div id="srvStatus" class="notice" hidden></div>
+<label for="photo">Fotografía (JPG, PNG o WebP)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="preview" class="preview" alt="Vista previa"><p id="photoStatus" class="muted">No hay imagen seleccionada.</p>
+<label for="notes">Información adicional (opcional)</label><input id="notes" maxlength="300" placeholder="Ej. plato mediano, sin salsa">
+<label class="check"><input type="checkbox" id="consent"><span>Acepto que esta imagen se envíe al proveedor de IA para analizarla. El servidor la procesa en memoria y no la guarda.</span></label>
+<button class="primary" id="analyze">Analizar con IA</button>
+<div id="foodErr" class="notice err" hidden role="alert"></div>
+<div class="notice">Las claves de API viven solo en el servidor (archivo .env). La imagen no se almacena y los resultados no se guardan en ningún historial.</div></div>
+<div class="card"><h2>Resultados</h2>
+<p id="foodIdle" class="muted">Sube una fotografía y pulsa «Analizar con IA», o añade alimentos manualmente y pulsa «Calcular».</p>
+<div id="foodMsg" class="notice warn" hidden></div>
+<div id="foodList"></div>
+<div id="dirty" class="notice warn" hidden>Has modificado la lista: pulsa «Calcular» para actualizar los totales.</div>
+<div class="row-actions"><button id="addFood">+ Añadir alimento</button><button class="primary" id="recalc" disabled>Calcular</button></div>
+<div class="macro"><div><strong id="tKcal">—</strong><small>Calorías (kcal)</small></div><div><strong id="tP">— g</strong><small>Proteínas</small></div><div><strong id="tC">— g</strong><small>Carbohidratos</small></div><div><strong id="tF">— g</strong><small>Grasas</small></div></div>
+<p id="tFiber" class="muted"></p>
+<div id="scoreBox" class="scorebox" hidden></div>
+<div id="foodNotes"></div>
+</div></div></section>
+
+<section id="workout" class="section"><div class="eyebrow">ENTRENAMIENTO PERSONALIZADO</div><h1>Elige cómo <span>entrenar</span></h1><div class="grid"><div class="card"><label>Modalidad</label><select id="type"><option value="home">Casa con material</option><option value="body">Casa sin material / calistenia</option><option value="gym">Gimnasio</option></select><label>Días por semana</label><select id="days"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select><label>Tiempo por sesión</label><select id="time"><option>20</option><option>30</option><option selected>45</option><option>60</option><option>90</option></select><label>Presupuesto mensual (USD)</label><input id="budget" type="number" min="0" placeholder="Ej. 30"><button class="primary" id="plan">Generar propuesta</button></div><div class="card"><h2>Propuesta</h2><div id="planOut" class="muted">Selecciona tus opciones.</div></div></div></section>
+<footer>FitNova AI · Prototipo · Las cifras y rangos de ejemplo no son evaluaciones oficiales.</footer>
+</main>
+<script>
+const names=['Madera','Bronce','Plata','Oro','Platino','Diamante','Élite','Olímpico'];
+const bars={bench:[0,.35,.55,.75,1,1.25,1.55,1.9],squat:[0,.45,.7,.95,1.2,1.5,1.85,2.2],deadlift:[0,.55,.8,1.05,1.35,1.65,2,2.4],ohp:[0,.2,.32,.45,.6,.78,.98,1.2],pullup:[0,.05,.12,.2,.3,.42,.58,.78],dip:[0,.08,.16,.25,.36,.5,.68,.9],pushup:[0,5,10,15,22,30,40,50]};
+function tab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.getElementById('eval').onclick=()=>{
+ let ex=document.getElementById('ex').value,w=Number(document.getElementById('load').value),r=Number(document.getElementById('reps').value),bw=Number(document.getElementById('bw').value),kind=document.getElementById('kind').value;
+ if(!Number.isFinite(w)||w<0||!Number.isInteger(r)||r<1||r>100){alert('Introduce peso válido y repeticiones entre 1 y 100.');return}
+ let score,method;
+ if(ex==='pushup'){score=r;method='Flexiones: indicador simplificado basado en repeticiones.'}
+ else if(ex==='pullup'||ex==='dip'){if(!bw||bw<=0){alert('Introduce tu peso corporal para evaluar este ejercicio.');return}let total=kind==='body'?bw:(kind==='added'?bw+w:w);score=(total*(1+Math.min(r,10)/30))/bw;method='Indicador orientativo: carga total estimada mediante Epley, normalizada por peso corporal.'}
+ else {if(!bw||bw<=0){alert('Introduce tu peso corporal para normalizar el resultado.');return}if(kind!=='external'){alert('Para este ejercicio selecciona peso externo total.');return}score=(w*(1+Math.min(r,10)/30))/bw;method='Indicador orientativo: estimación Epley de 1 repetición dividida por peso corporal.'}
+ let idx=0;bars[ex].forEach((t,i)=>{if(score>=t)idx=i});
+ document.getElementById('empty').style.display='none';document.getElementById('result').style.display='block';document.getElementById('rank').textContent=names[idx];
+ document.getElementById('detail').textContent=`${document.getElementById('ex').selectedOptions[0].text} · ${r} repeticiones · ${w} kg registrados.`;
+ document.getElementById('method').textContent=method+' Este resultado corresponde solo a esta serie; no se guarda.';
+ document.getElementById('levels').innerHTML=names.map((n,i)=>`<div class="level ${i===idx?'current':''}"><b>${n}</b>${i===idx?'Tu resultado':'Nivel '+(i+1)}</div>`).join('');
+};
+document.getElementById('clear').onclick=()=>{['load','reps','bw'].forEach(x=>document.getElementById(x).value='');document.getElementById('result').style.display='none';document.getElementById('empty').style.display='block'};
+/* ===== Nutrición IA: llama al backend (/api/analyze-food y /api/recalculate). Sin claves en el navegador. ===== */
+const $=id=>document.getElementById(id);
+const OK_TYPES=['image/jpeg','image/png','image/webp'];
+let maxImgBytes=8*1048576,selectedFile=null,previewUrl=null,foods=[];
+const f1=x=>x==null?'—':String(Math.round(x*10)/10).replace('.',',');
+function el(tag,props,...kids){const n=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props)){if(k==='class')n.className=v;else if(k.startsWith('on'))n[k]=v;else if(v===true)n.setAttribute(k,'');else if(v!==false&&v!=null)n.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)))}return n}
+function setNotice(n,kind,text){n.className='notice'+(kind?' '+kind:'');n.textContent=text;n.hidden=false}
+function showErr(t){setNotice($('foodErr'),'err',t)}
+function clearErr(){$('foodErr').hidden=true}
+function markDirty(){$('dirty').hidden=false}
+
+async function loadHealth(){
+ const box=$('srvStatus');
+ try{
+  const r=await fetch('/api/health');if(!r.ok)throw new Error('health');
+  const h=await r.json();if(h.maxImageMB)maxImgBytes=h.maxImageMB*1048576;
+  const miss=[];if(!h.visionConfigured)miss.push('el proveedor de visión ('+h.provider+')');if(!h.nutritionConfigured)miss.push('la base nutricional USDA (FDC_API_KEY)');
+  if(miss.length)setNotice(box,'warn','Servidor activo, pero falta configurar '+miss.join(' y ')+'. Hasta añadir las claves en el archivo .env del servidor, el análisis real no estará disponible (ver README).');
+  else box.hidden=true;
+ }catch(e){setNotice(box,'err','No se pudo conectar con el servidor. Inicia el backend con «npm start» y abre la app en http://localhost:3000 (no abras el archivo HTML directamente).')}
+}
+
+$('photo').onchange=e=>{
+ const f=e.target.files[0];clearErr();
+ if(!f){selectedFile=null;return}
+ if(!OK_TYPES.includes(f.type)){e.target.value='';selectedFile=null;showErr('Formato no admitido. Usa una imagen JPG, PNG o WebP.');return}
+ if(f.size>maxImgBytes){e.target.value='';selectedFile=null;showErr('La imagen supera el máximo de '+Math.round(maxImgBytes/1048576)+' MB.');return}
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=URL.createObjectURL(f);selectedFile=f;
+ $('preview').src=previewUrl;$('preview').style.display='block';
+ $('photoStatus').textContent='Imagen seleccionada: '+f.name;
+};
+
+async function run(fn,btn,label){
+ const old=btn.textContent;btn.disabled=true;btn.textContent=label;clearErr();
+ try{
+  const r=await fn();let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok){showErr((data&&data.error&&data.error.message)||'Error del servidor ('+r.status+').');return}
+  render(data);
+ }catch(e){showErr('No se pudo conectar con el servidor. ¿Está en marcha el backend?')}
+ finally{btn.disabled=false;btn.textContent=old;$('recalc').disabled=!foods.length}
+}
+
+$('analyze').onclick=()=>{
+ clearErr();
+ if(!selectedFile){showErr('Selecciona primero una fotografía.');return}
+ if(!$('consent').checked){showErr('Marca la casilla de consentimiento para enviar la imagen al análisis.');return}
+ const fd=new FormData();fd.append('consent','true');fd.append('notes',$('notes').value.slice(0,300));fd.append('image',selectedFile);
+ run(()=>fetch('/api/analyze-food',{method:'POST',body:fd}),$('analyze'),'Analizando…');
+};
+
+$('recalc').onclick=()=>{
+ clearErr();
+ if(!foods.length){showErr('Añade al menos un alimento.');return}
+ if(foods.length>12){showErr('Máximo 12 alimentos por plato.');return}
+ const items=[];
+ for(const f of foods){
+  const name=(f.name||'').trim(),g=Number(f.grams);
+  if(!name){showErr('Todos los alimentos necesitan un nombre.');return}
+  if(!Number.isFinite(g)||g<1||g>2000){showErr('Las cantidades deben estar entre 1 y 2000 g.');return}
+  items.push({name,grams:g,usda_query:f.usda_query||null,fdcId:f.fdcId||null});
+ }
+ run(()=>fetch('/api/recalculate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({foods:items})}),$('recalc'),'Calculando…');
+};
+
+$('addFood').onclick=()=>{
+ foods.push({name:'',lookupName:'',grams:100,usda_query:'',fdcId:null,match:null,alternatives:[],nutrients:null,found:false,confidence:null,portion:'',hidden:''});
+ drawList();markDirty();
+ const rows=document.querySelectorAll('#foodList .frow input[type=text]');if(rows.length)rows[rows.length-1].focus();
+};
+
+function render(d){
+ foods=(d.foods||[]).map(f=>({name:f.name,lookupName:f.name,grams:f.grams,usda_query:f.usda_query||'',fdcId:f.match?f.match.fdcId:null,match:f.match||null,alternatives:f.alternatives||[],nutrients:f.nutrients||null,found:!!f.found,confidence:f.confidence==null?null:f.confidence,portion:f.portion_description||'',hidden:f.hidden_ingredient_risk||''}));
+ const m=$('foodMsg');
+ if(d.status==='ok')m.hidden=true;else setNotice(m,'warn',d.message||'');
+ $('dirty').hidden=true;
+ drawList();drawTotals(d);drawScore(d);drawNotes(d);
+}
+
+function drawList(){
+ const box=$('foodList');box.replaceChildren();
+ foods.forEach((f,i)=>{
+  const name=el('input',{type:'text',value:f.name,maxlength:80,placeholder:'Alimento','aria-label':'Alimento'});
+  name.oninput=()=>{f.name=name.value;markDirty()};
+  name.onchange=()=>{ // al cambiar el nombre se descarta la coincidencia anterior y se vuelve a buscar
+   if(name.value.trim()!==f.lookupName){f.usda_query='';f.fdcId=null;f.match=null;f.alternatives=[];f.nutrients=null;f.found=false;drawList()}
+  };
+  const grams=el('input',{type:'number',min:1,max:2000,step:1,value:f.grams,'aria-label':'Gramos'});
+  grams.oninput=()=>{f.grams=Number(grams.value);markDirty()};
+  const del=el('button',{class:'del',type:'button','aria-label':'Quitar alimento',onclick:()=>{foods.splice(i,1);drawList();markDirty()}},'✕');
+  const row=el('div',{class:'frow'},el('div',{class:'line'},name,el('div',null,grams),del));
+  const opts=[];if(f.match)opts.push(f.match);f.alternatives.forEach(a=>opts.push(a));
+  if(opts.length){
+   const sel=el('select',{'aria-label':'Coincidencia en USDA'});
+   opts.forEach(o=>{const op=el('option',{value:o.fdcId},o.description+(o.dataType?' ('+o.dataType+')':''));if(f.match&&o.fdcId===f.match.fdcId)op.selected=true;sel.append(op)});
+   sel.onchange=()=>{const id=Number(sel.value);f.fdcId=id;const o=opts.find(x=>x.fdcId===id);f.match=o||null;markDirty()};
+   row.append(sel);
+  }
+  const meta=el('div',{class:'meta'});
+  if(f.found&&f.nutrients){const n=f.nutrients;meta.append(el('b',null,n.kcal+' kcal'),' · P '+f1(n.protein_g)+' g · C '+f1(n.carbs_g)+' g · G '+f1(n.fat_g)+' g')}
+  else meta.append(f.match?'Sin datos completos para esta coincidencia.':'Valores nutricionales pendientes de calcular.');
+  if(f.confidence!=null){meta.append(' ',el('span',{class:'badge'+(f.confidence<0.6?' low':'')},'Confianza '+Math.round(f.confidence*100)+' %'))}
+  if(f.portion)meta.append(el('div',null,'Porción estimada: '+f.portion));
+  if(f.hidden)meta.append(el('div',null,'Posibles ingredientes ocultos: '+f.hidden));
+  row.append(meta);box.append(row);
+ });
+ $('recalc').disabled=!foods.length;$('foodIdle').hidden=foods.length>0;
+}
+
+function drawTotals(d){
+ const t=d.totals;
+ $('tKcal').textContent=t?t.kcal:'—';$('tP').textContent=t?f1(t.protein_g)+' g':'— g';$('tC').textContent=t?f1(t.carbs_g)+' g':'— g';$('tF').textContent=t?f1(t.fat_g)+' g':'— g';
+ let line='';
+ if(t){line='Fibra total: '+f1(t.fiber_g)+' g'+((d.score&&d.score.note)?' (puede estar incompleta)':'')+'.';if(d.partial)line+=' Totales parciales: faltan alimentos sin datos.';if(d.source)line+=' Fuente: '+d.source+'.'}
+ $('tFiber').textContent=line;
+}
+
+function drawScore(d){
+ const box=$('scoreBox');box.replaceChildren();const s=d.score;
+ if(!s){box.hidden=true;return}
+ box.hidden=false;box.append(el('small',null,'CALIFICACIÓN NUTRICIONAL ORIENTATIVA'));
+ if(s.score==null){box.append(el('p',{class:'muted'},s.reason||'No se pudo calificar este plato.'));return}
+ box.append(el('div',{class:'score'},s.score+' / 10'));
+ (s.criteria||[]).forEach(c=>box.append(el('div',{class:'crit'},el('div',null,c.label,el('small',null,c.detail)),el('b',null,c.points+'/'+c.max))));
+ if(s.note)box.append(el('p',{class:'muted'},s.note));
+ box.append(el('p',{class:'muted'},s.disclaimer||''));
+}
+
+function drawNotes(d){
+ const box=$('foodNotes');box.replaceChildren();
+ if(d.questions&&d.questions.length){box.append(el('div',{class:'subtitle'},'PREGUNTAS DEL ANÁLISIS'),el('ul',{class:'plain'},d.questions.map(q=>el('li',null,q))))}
+ if(d.notes&&d.notes.length){box.append(el('div',{class:'subtitle'},'INCERTIDUMBRE Y LÍMITES'),el('ul',{class:'plain'},d.notes.map(q=>el('li',null,q))))}
+}
+loadHealth();
+document.getElementById('plan').onclick=()=>{let t=document.getElementById('type').value,d=document.getElementById('days').value,m=document.getElementById('time').value,b=document.getElementById('budget').value||'No especificado';let a={home:['Sentadilla goblet','Remo con mancuerna','Press de suelo','Puente de glúteos'],body:['Sentadilla al aire','Flexiones adaptadas','Puente de glúteos','Plancha'],gym:['Prensa de piernas','Jalón al pecho','Press de pecho en máquina','Peso muerto rumano ligero']}[t];document.getElementById('planOut').innerHTML=`<h3>${d} días · ${m} minutos por sesión</h3><p>Presupuesto: $${b}</p><ul>${a.map(x=>'<li>'+x+'</li>').join('')}</ul><p>Rutina de ejemplo; una app completa debe adaptar ejercicios y cargas al nivel y seguridad de la persona.</p>`};
+</script></body></html>
